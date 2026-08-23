@@ -1,0 +1,16 @@
+# Caddy fronts the deployed app: serves the frontend build, proxies /api to the backend,
+# and issues HTTPS automatically the moment DOMAINS is set to a name that resolves to this
+# VM (Let's Encrypt HTTP-01 — no other setup).
+{$DOMAINS::80} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

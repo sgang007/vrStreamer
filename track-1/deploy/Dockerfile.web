@@ -1,0 +1,12 @@
+# Multi-stage: build the frontend, serve it with Caddy (which also proxies /api and
+# terminates TLS automatically once DOMAINS is set).
+FROM node:22-slim AS build
+WORKDIR /fe
+COPY frontend/package*.json ./
+RUN npm install
+COPY frontend/ .
+RUN npm run build
+
+FROM caddy:2-alpine
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /fe/dist /srv

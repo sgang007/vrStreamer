@@ -1,0 +1,2 @@
+# Optional overrides (default: t3.small). Copy to terraform.tfvars to change.
+# instance_type = "t3.micro"

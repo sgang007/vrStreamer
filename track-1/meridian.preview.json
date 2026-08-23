@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "stack": {
+    "frontend": "react",
+    "backend": "fastapi",
+    "database": "postgresql"
+  },
+  "services": [
+    {
+      "name": "backend",
+      "kind": "backend",
+      "cwd": "backend",
+      "install": "python3 -m venv .venv && .venv/bin/pip install --quiet -r requirements.txt",
+      "install_marker": ".venv",
+      "dev": ".venv/bin/python -m uvicorn app.main:app --reload --host 127.0.0.1 --port {port}",
+      "env": {
+        "PORT": "{port}",
+        "DATABASE_URL": "sqlite:///./data.db",
+        "APP_SECRET_KEY": "{app_secret_key}"
+      },
+      "health_path": "/api/health",
+      "proxy_mode": "root",
+      "primary": false,
+      "test": ".venv/bin/python -m pytest -q --no-header",
+      "coverage": ".venv/bin/python -m coverage run -m pytest -q && .venv/bin/python -m coverage json -o coverage.json -q"
+    },
+    {
+      "name": "frontend",
+      "kind": "frontend",
+      "cwd": "frontend",
+      "install": "npm install --no-fund --no-audit --loglevel=error",
+      "install_marker": "node_modules",
+      "dev": "npx vite --port {port} --host 127.0.0.1 --strictPort",
+      "env": {
+        "PORT": "{port}",
+        "MERIDIAN_PREVIEW_BASE": "{preview_base}",
+        "MERIDIAN_BACKEND_URL": "{service:backend.url}"
+      },
+      "health_path": "{preview_base}",
+      "proxy_mode": "prefix",
+      "primary": true
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# Local deploy state — never commit credentials or terraform state.
+deploy.env
+.ssh-*
+terraform/**/.terraform/
+terraform/**/terraform.tfstate*
+terraform/**/backend_override.tf
